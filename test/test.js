@@ -82,6 +82,17 @@ t("draft with Outlook's own id=Signature block: skip", () => {
   assert.equal(vtPlan(html, SIG).action, "skip");
 });
 
+t("empty Outlook Signature block left after deleting the auto-signature: insert", () => {
+  const html = wrap('<p>Hi, test.</p></div><div id="Signature"><div style="font-size:12pt"><br></div></div><div>');
+  const p = vtPlan(html, SIG);
+  assert.equal(p.action, "insert");
+  assert.ok(p.html.indexOf('id="vuetax-sig"') > p.html.indexOf("Hi, test."));
+});
+
+t("Outlook Signature block with only a picture counts as signed", () => {
+  assert.ok(vtHasSignature('<div id="Signature"><div><img src="cid:x"></div></div>'));
+});
+
 t("draft with text 'Founder · Enrolled Agent' (entity or nbsp variants): skip", () => {
   assert.ok(vtHasSignature("<p>Founder &middot; Enrolled Agent</p>"));
   assert.ok(vtHasSignature("<p>Founder&nbsp;&#183;&nbsp;Enrolled Agent</p>"));

@@ -98,10 +98,33 @@ function vtText(fragment) {
     .replace(/\s+/g, " ");
 }
 
+// Inner HTML of the element whose start tag begins at tagStart (matches nested tags of the same name).
+function vtElementInner(html, tagStart) {
+  var open = /^<([a-z0-9]+)\b[^>]*>/i.exec(html.slice(tagStart));
+  if (!open) return "";
+  var name = open[1].toLowerCase();
+  var re = new RegExp("<(/?)" + name + "\\b[^>]*>", "gi");
+  re.lastIndex = tagStart + open[0].length;
+  var depth = 1, m;
+  while ((m = re.exec(html))) {
+    if (m[0].slice(-2) === "/>") continue;
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return html.slice(tagStart + open[0].length, m.index);
+  }
+  return html.slice(tagStart + open[0].length);
+}
+
 // Does this (your-part-only) fragment already contain a signature?
+// Outlook's own id="Signature" block counts only if it has text or a picture in it: when you
+// delete Outlook's automatic signature, an empty <div id="Signature"> is left behind.
 function vtHasSignature(fragment) {
   if (/\bid\s*=\s*["']?vuetax-sig["'\s>]/.test(fragment)) return true;
-  if (/\bid\s*=\s*["']?Signature["'\s>]/.test(fragment)) return true;
+  var re = /<[a-z0-9]+\b[^>]*\bid\s*=\s*["']?Signature["'\s>]/g;
+  var m;
+  while ((m = re.exec(fragment))) {
+    var inner = vtElementInner(fragment, m.index);
+    if (/<img\b/i.test(inner) || vtText(inner).trim() !== "") return true;
+  }
   return /Founder\s*·\s*Enrolled Agent/i.test(vtText(fragment));
 }
 

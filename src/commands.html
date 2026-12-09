@@ -5,8 +5,8 @@
   <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
   <title>VueTax signature on send</title>
   <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-  <!-- build.js replaces __BUILD__ with a hash of the handler, so a new signature reaches Outlook quickly -->
-  <script type="text/javascript" src="launchevent.js?v=__BUILD__"></script>
+  <!-- Load the newest handler on every send, so a signature update takes effect right away. -->
+  <script type="text/javascript">document.write('<script src="launchevent.js?t=' + Date.now() + '"><\/script>');</script>
 </head>
 <body></body>
 </html>
