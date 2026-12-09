@@ -31,7 +31,11 @@ function copyDir(from, to) {
     const dst = path.join(to, name);
     if (fs.statSync(src).isDirectory()) copyDir(src, dst);
     else if (name === "launchevent.js") fs.writeFileSync(dst, header + fs.readFileSync(src, "utf8"));
-    else fs.copyFileSync(src, dst);
+    else if (name === "commands.html") {
+      const js = header + fs.readFileSync(path.join(from, "launchevent.js"), "utf8");
+      const hash = require("crypto").createHash("sha256").update(js).digest("hex").slice(0, 12);
+      fs.writeFileSync(dst, fs.readFileSync(src, "utf8").replace("launchevent.js?v=__BUILD__", "launchevent.js?v=" + hash));
+    } else fs.copyFileSync(src, dst);
   }
 }
 
