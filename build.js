@@ -35,10 +35,8 @@ function copyDir(from, to) {
   }
 }
 
-copyDir(path.join(root, "src"), path.join(dist, "src"));
-copyDir(path.join(root, "assets"), path.join(dist, "assets"));
-if (fs.existsSync(path.join(root, "feasibility"))) {
-  copyDir(path.join(root, "feasibility"), path.join(dist, "feasibility"));
+for (const dir of ["src", "assets", "feasibility"]) {
+  if (fs.existsSync(path.join(root, dir))) copyDir(path.join(root, dir), path.join(dist, dir));
 }
 for (const f of ["manifest.xml", "logo.png", "signature.html"]) {
   if (fs.existsSync(path.join(root, f))) fs.copyFileSync(path.join(root, f), path.join(dist, f));
