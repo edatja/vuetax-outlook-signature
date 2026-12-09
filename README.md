@@ -30,14 +30,28 @@ Only the part above the quoted thread is checked. The quoted thread starts at th
    ```powershell
    git add signature.html logo.png; git commit -m "Update signature"; git push
    ```
-3. GitHub rebuilds and publishes in about a minute (Actions tab). Outlook picks up the new version within about 10 minutes (browser cache); restart Outlook if you want it sooner. You do not need to reinstall the add-in.
+3. GitHub tests, rebuilds and publishes in about a minute (Actions tab). The add-in loads the newest version on every send, so the next email you send after that uses the new signature. You do not need to reinstall the add-in. If the Actions run fails (for example a test fails), nothing is published and the old signature stays in use.
 
 ## Remove the add-in
 
 - **Deployed by admin (Microsoft 365 admin center):** admin.microsoft.com > Settings > Integrated apps > click **VueTax Signature** > **Remove app** (or change **Users** to nobody). It disappears from Outlook within about 24 hours.
 - **Sideloaded:** in Outlook on the web open https://aka.ms/olksideload > **My add-ins** > under **Custom Addins**, the **…** on **VueTax Signature** > **Remove**.
-- To stop it temporarily without removing it, delete the repo's GitHub Pages site or rename `src/launchevent.js`: Outlook will then show "Send anyway / Don't send" on every send until you put it back.
+- To pause it, remove it as above and reinstall it later from the same `manifest.xml`. Don't "pause" it by breaking the GitHub Pages site: Outlook would then stop on every send with "taking longer than expected" until you click **Send anyway** (that is what test 5 checks).
 
 ## Test results
 
-_To be filled in._
+Run on 9 December 2026 in **Outlook on the web** (outlook.cloud.microsoft), add-in sideloaded from `manifest.xml`. Every test email went only to eri@vuetax.com. Checked from the received message's HTML, and on screen for the logo.
+
+| # | Test | Result |
+|---|---|---|
+| 1 | New email, no signature | **Pass.** Signature added once, directly under the text; logo shows (inline attachment). |
+| 2 | Reply whose quoted thread has the signature, new part unsigned (a reply draft made through the connector, sent from Outlook) | **Pass.** New signature under "Best," and above the `<hr>`/From: header of the quoted email. The quoted signature was left alone. |
+| 2a | Reply typed in Outlook, which already added the normal signature | **Pass.** Nothing added. |
+| 3 | New email that already has the normal Outlook signature | **Pass.** Nothing added; one signature, no extra logo. |
+| 4 | Connector draft (plain `<p>` body ending at "Best,") opened and sent from Outlook | **Pass.** Signature added under "Best," with the logo. |
+| 5 | Add-in URL broken (handler file removed from the site on purpose) | **Pass.** Outlook showed "VueTax Signature is taking longer than expected" with **Send anyway / Don't send**; **Send anyway** sent the email. Site restored right after. |
+
+Notes:
+
+- Outlook on the web renames the inline logo to `Outlook-VueTax.png` when it sends. The image still shows in the email; this is normal.
+- Not tested yet: **new Outlook for Windows** (runs the same web code, so it should behave like Outlook on the web), **classic Outlook for Windows** (the manifest includes the JavaScript-only runtime it needs), and **Outlook for Mac**. Outlook mobile doesn't run this kind of add-in.
