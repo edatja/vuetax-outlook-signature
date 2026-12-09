@@ -24,6 +24,7 @@ jobs:
           node-version: 20
       - run: node test/test.js
       - run: node build.js
+      - run: rm dist/src/launchevent.js  # TEST 5 ONLY - simulate a broken add-in URL; revert after
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
