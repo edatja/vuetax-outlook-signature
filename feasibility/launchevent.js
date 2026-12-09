@@ -6,9 +6,9 @@
 function onMessageSendHandler(event) {
   var item = Office.context.mailbox.item;
   var t0 = Date.now();
-  var log = ["v2 start"];
+  var log = ["v3 start"];
   var finished = false;
-  function step(s) { log.push(s + "@" + (Date.now() - t0) + "ms"); }
+  function step(s) { log.push(s + "@" + (Date.now() - t0) + "ms"); vtCrumb(s); }
   function finish(ok, why) {
     if (finished) return;
     finished = true;
@@ -27,7 +27,7 @@ function onMessageSendHandler(event) {
         var attNote = att.status === "succeeded" ? "attach=ok" : "attach=FAIL(" + (att.error && att.error.message) + ")";
         step(attNote);
         var line =
-          '<p id="feas-sig" style="color:#1e59b9">FEASIBILITY TEST v2: getAsync/setAsync, ' + attNote + ", " + log.join(", ") +
+          '<p id="feas-sig" style="color:#1e59b9">FEASIBILITY TEST v3: getAsync/setAsync, ' + attNote + ", " + log.join(", ") +
           '</p><p><img src="cid:vuetax-logo.png" width="140" height="42" alt="VueTax"></p>';
         var html = got.value;
         var i = html.toLowerCase().lastIndexOf("</body>");
@@ -44,4 +44,12 @@ function onMessageSendHandler(event) {
   }
 }
 
-Office.actions.associate("onMessageSendHandler", onMessageSendHandler);
+// Test-only breadcrumbs so the Outlook page can see how far the handler got.
+function vtCrumb(s) { try { window.parent.postMessage("vtdebug " + s, "*"); } catch (e) {} }
+vtCrumb("v3 script loaded");
+Office.onReady(function (info) { vtCrumb("onReady host=" + (info && info.host)); });
+Office.actions.associate("onMessageSendHandler", function (event) {
+  vtCrumb("handler invoked");
+  onMessageSendHandler(event);
+});
+vtCrumb("associated");
