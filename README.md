@@ -52,9 +52,10 @@ Run on 9 December 2026 in **Outlook on the web** (outlook.cloud.microsoft), add-
 | 5 | Add-in URL broken (handler file removed from the site on purpose) | **Pass.** Outlook showed "VueTax Signature is taking longer than expected" with **Send anyway / Don't send**; **Send anyway** sent the email. Site restored right after. |
 | 6 | 21 December 2026, add-in deployed from the admin center, after the colour fix: new email with Outlook's auto-signature deleted | **Pass.** Signature added under "Best," with the logo; the name stays navy and the grey lines stay grey. (Before the fix, Outlook on the web turned the signature's text black.) |
 | 7 | 21 December 2026, **classic Outlook for Windows** (Microsoft 365, build 16.0.20625), admin-deployed add-in: new email with an unsigned body, sent with Send (Alt+S) | **Pass.** Outlook downloaded the add-in on start-up and ran it in its JavaScript-only runtime. Signature added once under "Best," with the logo (`vuetax-logo.png`, 140×42); Outlook converts it to Word HTML but keeps the colours (navy name, grey lines, green rule). No prompt shown. |
+| 8 | 21 December 2026, **new Outlook for Windows** (1.2026.1207.200), admin-deployed add-in: new email, Outlook's auto-signature deleted by hand, Send clicked | **Pass.** Signature added once under "Best," with the logo; navy name and grey lines kept. Deleting the auto-signature leaves an empty `x_Signature` block, which the add-in correctly treats as unsigned (it shows as a few extra blank lines above the signature). |
 
 Notes:
 
 - Outlook on the web renames the inline logo to `Outlook-VueTax.png` when it sends. The image still shows in the email; this is normal.
 - Classic Outlook for Windows downloads the add-in when it starts; after the admin deploys it, restart Outlook once if it was already open.
-- Not tested yet: **new Outlook for Windows** (runs the same web code, so it should behave like Outlook on the web) and **Outlook for Mac**. Outlook mobile doesn't run this kind of add-in.
+- Not tested yet: **Outlook for Mac**. Outlook mobile doesn't run this kind of add-in.
