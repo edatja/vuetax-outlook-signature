@@ -50,6 +50,7 @@ Run on 9 December 2026 in **Outlook on the web** (outlook.cloud.microsoft), add-
 | 3 | New email that already has the normal Outlook signature | **Pass.** Nothing added; one signature, no extra logo. |
 | 4 | Connector draft (plain `<p>` body ending at "Best,") opened and sent from Outlook | **Pass.** Signature added under "Best," with the logo. |
 | 5 | Add-in URL broken (handler file removed from the site on purpose) | **Pass.** Outlook showed "VueTax Signature is taking longer than expected" with **Send anyway / Don't send**; **Send anyway** sent the email. Site restored right after. |
+| 6 | 21 December 2026, add-in deployed from the admin center, after the colour fix: new email with Outlook's auto-signature deleted | **Pass.** Signature added under "Best," with the logo; the name stays navy and the grey lines stay grey. (Before the fix, Outlook on the web turned the signature's text black.) |
 
 Notes:
 
