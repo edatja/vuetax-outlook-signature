@@ -11,6 +11,8 @@ When you click **Send** in Outlook, this add-in checks the part of the email you
 
 Only the part above the quoted thread is checked. The quoted thread starts at the first of: `<div id="appendonsend">`, `<div id="divRplyFwdMsg">` (with the `<hr>` above it), a `From:` … `Sent:`/`Date:` header block, or a `____` separator line. That part is "signed" if it contains `id="vuetax-sig"`, Outlook's own `id="Signature"` block, or the text "Founder · Enrolled Agent". Signatures in earlier emails of the thread don't count.
 
+When it adds the signature, it first removes an empty signature block (what Outlook leaves when you delete its automatic signature) and any blank lines at the end of your text, so the signature always sits one blank line under your sign-off. Blank lines in the middle of your text are left alone.
+
 ## Files
 
 | File | What it is |

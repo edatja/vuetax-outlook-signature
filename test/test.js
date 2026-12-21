@@ -131,4 +131,65 @@ t("every text block in signature.html sets its own colour (Outlook overrides inh
   for (const d of divs) assert.ok(/[;"]\s*color\s*:/.test(d), "div without its own colour: " + d);
 });
 
+// Blank lines between your text and the inserted signature (exactly one wanted).
+const sigAt = (h) => h.indexOf('<div id="vuetax-sig">');
+const blankLinesBefore = (h) => {
+  // count <br>-only / &nbsp;-only blocks between "Best," and the signature
+  const between = h.slice(h.lastIndexOf("Best,"), sigAt(h));
+  return (between.match(/<(div|p)\b[^>]*>(?:\s|&nbsp;|<br\b[^>]*>|<o:p>(?:\s|&nbsp;)*<\/o:p>)*<\/\1>/gi) || []).length;
+};
+
+t("deleted auto-signature (empty x_Signature with blank lines, new Outlook): one blank line above signature", () => {
+  // shape of the 21 Dec new-Outlook test email
+  const f = 'style="font-family:Aptos; font-size:12pt; color:rgb(0,0,0)"';
+  const html = "<html><body><div " + f + ">Hi Eri,<br /><br />Test.<br /><br />Best, </div>" +
+    '<div id="x_Signature"><div ' + f + "><br /></div><div " + f + "><br /></div></div></body></html>";
+  const p = vtPlan(html, SIG);
+  assert.equal(p.action, "insert");
+  assert.ok(!/x_Signature/.test(p.html), "empty signature block removed");
+  assert.equal(blankLinesBefore(p.html), 1);
+  assert.equal(vtPlan(p.html, SIG).action, "skip");
+});
+
+t("trailing blank lines after the sign-off are trimmed to one", () => {
+  const html = wrap("<p>Hi</p><p>Best,</p>") .replace("</div></body>", "</div><div><br></div><div><br /></div><p>&nbsp;</p></body>");
+  const p = vtPlan(html, SIG);
+  assert.equal(blankLinesBefore(p.html), 1);
+});
+
+t("classic Outlook (Word HTML) blank paragraph is trimmed", () => {
+  const html = '<html><body><div class=WordSection1><p class=MsoNormal>Best,<o:p></o:p></p></div>' +
+    "<p class=MsoNormal><o:p>&nbsp;</o:p></p><p class=MsoNormal><span style='font-size:11pt'>&nbsp;</span></p></body></html>";
+  const p = vtPlan(html, SIG);
+  assert.equal(blankLinesBefore(p.html), 1);
+});
+
+t("OWA reply with deleted signature: empty block removed, quote untouched", () => {
+  const quote = '<div id="appendonsend"></div><hr style="display:inline-block;width:98%" tabindex="-1">' +
+    '<div id="divRplyFwdMsg" dir="ltr"><b>From:</b> X<br><b>Sent:</b> Y</div><div><br></div><div>old</div>' + oldSigQuoted;
+  const html = wrap('<p>Reply</p><p>Best,</p><div><br></div><div id="Signature"><div><br></div></div>' + quote);
+  const p = vtPlan(html, SIG);
+  assert.equal(p.action, "insert");
+  assert.equal(blankLinesBefore(p.html), 1);
+  assert.ok(p.html.endsWith(html.slice(html.indexOf('<div id="appendonsend">'))), "quoted thread unchanged");
+  assert.ok(sigAt(p.html) < p.html.indexOf("appendonsend"));
+});
+
+t("tidying keeps text, pictures and blank lines in the middle of your text", () => {
+  const html = wrap("<p>Para 1</p><div><br></div><p>Para 2</p><div><img src=\"cid:chart.png\"></div><p>Best,</p>");
+  const p = vtPlan(html, SIG);
+  const mine = p.html.slice(0, p.insertAt);
+  assert.ok(mine.includes("<p>Para 1</p><div><br></div><p>Para 2</p>"), "middle blank line kept");
+  assert.ok(mine.includes('<img src="cid:chart.png">'), "picture kept");
+  // a non-empty Signature block is never removed (it means: already signed -> skip)
+  assert.equal(vtPlan(wrap('<p>Best,</p><div id="x_Signature"><div>Eri Datja, EA</div></div>'), SIG).action, "skip");
+});
+
+t("tidying a long body stays fast", () => {
+  const big = wrap("<div>" + "&nbsp; ".repeat(20000) + "x</div>" + "<div><br></div>".repeat(2000) + "<p>Best,</p>");
+  const t0 = Date.now();
+  vtPlan(big, SIG);
+  assert.ok(Date.now() - t0 < 1000, "took " + (Date.now() - t0) + "ms");
+});
+
 console.log(n + " tests passed");

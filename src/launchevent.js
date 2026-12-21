@@ -102,6 +102,16 @@ function vtText(fragment) {
 function vtElementInner(html, tagStart) {
   var open = /^<([a-z0-9]+)\b[^>]*>/i.exec(html.slice(tagStart));
   if (!open) return "";
+  var end = vtElementEnd(html, tagStart);
+  var close = html.lastIndexOf("</", end - 1);
+  return html.slice(tagStart + open[0].length, end === html.length ? end : close);
+}
+
+// Index just after the closing tag of the element whose start tag begins at tagStart
+// (matches nested tags of the same name), or html.length if it is never closed.
+function vtElementEnd(html, tagStart) {
+  var open = /^<([a-z0-9]+)\b[^>]*>/i.exec(html.slice(tagStart));
+  if (!open) return tagStart;
   var name = open[1].toLowerCase();
   var re = new RegExp("<(/?)" + name + "\\b[^>]*>", "gi");
   re.lastIndex = tagStart + open[0].length;
@@ -109,9 +119,40 @@ function vtElementInner(html, tagStart) {
   while ((m = re.exec(html))) {
     if (m[0].slice(-2) === "/>") continue;
     depth += m[1] ? -1 : 1;
-    if (depth === 0) return html.slice(tagStart + open[0].length, m.index);
+    if (depth === 0) return m.index + m[0].length;
   }
-  return html.slice(tagStart + open[0].length);
+  return html.length;
+}
+
+// True if an HTML fragment shows nothing: no text, no picture (only tags, <br>, spaces).
+function vtIsBlank(fragment) {
+  return !/<img\b/i.test(fragment) && vtText(fragment).replace(/\u00a0/g, " ").trim() === "";
+}
+
+// Your part of the email, tidied before the signature goes under it:
+// - empty Outlook signature blocks (left when you delete the auto-signature) are removed;
+// - blank lines at the very end (<div><br></div>, Word's <p><o:p>&nbsp;</o:p></p>) are removed,
+//   so the signature always sits exactly one blank line under your text.
+function vtTidyMine(mine) {
+  var re = /<[a-z0-9]+\b[^>]*\bid\s*=\s*["']?(?:x_)*Signature["'\s>]/g;
+  var m, out = "", from = 0;
+  while ((m = re.exec(mine))) {
+    if (m.index < from) continue;
+    var end = vtElementEnd(mine, m.index);
+    if (vtIsBlank(mine.slice(m.index, end))) {
+      out += mine.slice(from, m.index);
+      from = end;
+      re.lastIndex = end;
+    }
+  }
+  out += mine.slice(from);
+  var blankTail = /<(div|p)\b[^>]*>(?:\s|&nbsp;|&#160;|<br\b[^>]*>|<o:p>(?:\s|&nbsp;)*<\/o:p>|<span\b[^>]*>(?:\s|&nbsp;|<br\b[^>]*>)*<\/span>)*<\/\1>\s*$/i;
+  for (var guard = 0; guard < 20; guard++) {
+    var t = blankTail.exec(out);
+    if (!t || t.index === 0 && vtIsBlank(out)) break;
+    out = out.slice(0, t.index);
+  }
+  return out;
 }
 
 // Does this (your-part-only) fragment already contain a signature?
@@ -137,8 +178,13 @@ function vtPlan(html, signatureHtml) {
   var insertAt = quote >= 0 ? quote : vtBodyEnd(html);
   var mine = html.slice(bodyStart, insertAt);
   if (vtHasSignature(mine)) return { action: "skip" };
+  var tidy = vtTidyMine(mine);
   var block = "<div><br></div>" + signatureHtml;
-  return { action: "insert", html: html.slice(0, insertAt) + block + html.slice(insertAt), insertAt: insertAt };
+  return {
+    action: "insert",
+    html: html.slice(0, bodyStart) + tidy + block + html.slice(insertAt),
+    insertAt: bodyStart + tidy.length,
+  };
 }
 
 // ---------- Outlook handler ----------
@@ -206,5 +252,5 @@ if (typeof Office !== "undefined") {
   if (Office.actions) Office.actions.associate("onMessageSendHandler", onMessageSendHandler);
 }
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { vtFindQuoteStart: vtFindQuoteStart, vtHasSignature: vtHasSignature, vtPlan: vtPlan, vtText: vtText };
+  module.exports = { vtFindQuoteStart: vtFindQuoteStart, vtHasSignature: vtHasSignature, vtPlan: vtPlan, vtText: vtText, vtTidyMine: vtTidyMine };
 }
