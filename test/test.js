@@ -113,4 +113,22 @@ t("nothing outside the insertion point changes", () => {
   assert.ok(p.html.endsWith(html.slice(p.insertAt)));
 });
 
+t("x_-prefixed ids (signature copied from an earlier message) count as signed", () => {
+  // Signature block body without the "Founder · Enrolled Agent" text, so only the id can match.
+  assert.ok(vtHasSignature('<div id="x_Signature"><table><tr><td>Eri Datja, EA</td></tr></table></div>'));
+  assert.ok(vtHasSignature('<div id="x_x_Signature"><div>Eri</div></div>'));
+  assert.ok(vtHasSignature('<div id="x_vuetax-sig"><table></table></div>'));
+  assert.ok(vtHasSignature('<div id="x_x_vuetax-sig"></div>'));
+  assert.ok(!vtHasSignature('<div id="x_Signature"><div><br></div></div>'), "empty x_Signature is not a signature");
+  assert.ok(!vtHasSignature('<div id="MySignature">Eri</div>'), "other ids ending in Signature do not count");
+});
+
+t("every text block in signature.html sets its own colour (Outlook overrides inherited colour)", () => {
+  // Outlook on the web adds color:rgb(0,0,0) to any <div> without its own colour when the
+  // add-in writes the body, which turned the navy name and grey lines black (Dec 9 sends).
+  const divs = SIG.match(/<div\b[^>]*>/g).filter((d) => !/id="vuetax-sig"/.test(d));
+  assert.ok(divs.length >= 7);
+  for (const d of divs) assert.ok(/[;"]\s*color\s*:/.test(d), "div without its own colour: " + d);
+});
+
 console.log(n + " tests passed");

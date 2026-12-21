@@ -117,9 +117,11 @@ function vtElementInner(html, tagStart) {
 // Does this (your-part-only) fragment already contain a signature?
 // Outlook's own id="Signature" block counts only if it has text or a picture in it: when you
 // delete Outlook's automatic signature, an empty <div id="Signature"> is left behind.
+// Outlook prefixes ids with "x_" (once per round trip) when a block is copied from an
+// earlier message, so x_Signature and x_x_vuetax-sig count too.
 function vtHasSignature(fragment) {
-  if (/\bid\s*=\s*["']?vuetax-sig["'\s>]/.test(fragment)) return true;
-  var re = /<[a-z0-9]+\b[^>]*\bid\s*=\s*["']?Signature["'\s>]/g;
+  if (/\bid\s*=\s*["']?(?:x_)*vuetax-sig["'\s>]/.test(fragment)) return true;
+  var re = /<[a-z0-9]+\b[^>]*\bid\s*=\s*["']?(?:x_)*Signature["'\s>]/g;
   var m;
   while ((m = re.exec(fragment))) {
     var inner = vtElementInner(fragment, m.index);
