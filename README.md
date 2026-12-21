@@ -51,8 +51,10 @@ Run on 9 December 2026 in **Outlook on the web** (outlook.cloud.microsoft), add-
 | 4 | Connector draft (plain `<p>` body ending at "Best,") opened and sent from Outlook | **Pass.** Signature added under "Best," with the logo. |
 | 5 | Add-in URL broken (handler file removed from the site on purpose) | **Pass.** Outlook showed "VueTax Signature is taking longer than expected" with **Send anyway / Don't send**; **Send anyway** sent the email. Site restored right after. |
 | 6 | 21 December 2026, add-in deployed from the admin center, after the colour fix: new email with Outlook's auto-signature deleted | **Pass.** Signature added under "Best," with the logo; the name stays navy and the grey lines stay grey. (Before the fix, Outlook on the web turned the signature's text black.) |
+| 7 | 21 December 2026, **classic Outlook for Windows** (Microsoft 365, build 16.0.20625), admin-deployed add-in: new email with an unsigned body, sent with Send (Alt+S) | **Pass.** Outlook downloaded the add-in on start-up and ran it in its JavaScript-only runtime. Signature added once under "Best," with the logo (`vuetax-logo.png`, 140×42); Outlook converts it to Word HTML but keeps the colours (navy name, grey lines, green rule). No prompt shown. |
 
 Notes:
 
 - Outlook on the web renames the inline logo to `Outlook-VueTax.png` when it sends. The image still shows in the email; this is normal.
-- Not tested yet: **new Outlook for Windows** (runs the same web code, so it should behave like Outlook on the web), **classic Outlook for Windows** (the manifest includes the JavaScript-only runtime it needs), and **Outlook for Mac**. Outlook mobile doesn't run this kind of add-in.
+- Classic Outlook for Windows downloads the add-in when it starts; after the admin deploys it, restart Outlook once if it was already open.
+- Not tested yet: **new Outlook for Windows** (runs the same web code, so it should behave like Outlook on the web) and **Outlook for Mac**. Outlook mobile doesn't run this kind of add-in.
